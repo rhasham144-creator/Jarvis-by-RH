@@ -113,11 +113,10 @@ async function sendMessage(){
    speech.pitch=0.9;
    speechSynthesis.speak(speech);
   }
-
-  statusText.textContent="SYSTEM ONLINE";
  }catch(error){
-  addMessage("JARVIS: Connection error. Please try again.","bot");
+  addMessage("JARVIS: " + error.message,"bot");
   statusText.textContent="CONNECTION ERROR";
+  
  }
 }
 
