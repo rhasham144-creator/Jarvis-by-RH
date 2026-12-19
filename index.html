@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030914">
+<title>JARVIS by R H</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 35%,#102b50,#030914 65%);color:#e9faff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:20px;text-align:center;border-bottom:1px solid #17618b;letter-spacing:5px;font-size:25px;text-shadow:0 0 15px #00dfff}
+header small{display:block;font-size:11px;color:#24dfff;letter-spacing:4px;margin-top:5px}
+.status{text-align:center;color:#46ffbb;font-size:12px;margin:20px}
+.core{width:220px;height:220px;border:2px solid #22dfff;border-radius:50%;margin:45px auto;display:grid;place-items:center;position:relative;box-shadow:0 0 30px #007bff,inset 0 0 30px #007bff;animation:glow 2s infinite alternate}
+.core:before{content:"";position:absolute;inset:-14px;border:2px dashed #19caff;border-radius:50%;animation:spin 15s linear infinite}
+.core:after{content:"";position:absolute;inset:-27px;border:1px solid #167bff;border-radius:50%;animation:spin 22s linear infinite reverse}
+.eye{font-size:65px;color:#54eaff;text-shadow:0 0 30px #00dfff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{to{box-shadow:0 0 55px #00dfff,inset 0 0 45px #087cff}}
+h2{text-align:center;font-size:17px;font-weight:400;color:#9bdfff}
+.panel{margin:15px;padding:17px;background:#091b30;border:1px solid #17618b;border-radius:15px}
+.panel h3{font-size:12px;color:#25dfff;letter-spacing:2px}
+#messages{height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:11px;border-radius:12px;max-width:90%;font-size:14px;line-height:1.5}
+.bot{background:#102f4d;align-self:flex-start}
+.user{background:#07516a;align-self:flex-end}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{min-width:0;flex:1;padding:13px;background:#020b16;border:1px solid #1689b2;border-radius:9px;color:white}
+button{background:#087cff;border:0;border-radius:9px;color:white;padding:12px;font-weight:bold}
+.mic{display:block;margin:20px auto;width:75%;padding:16px;border:1px solid #20dfff;background:#062444;color:#45eaff;border-radius:30px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px}
+.tile{background:#091b30;border:1px solid #17618b;padding:15px;border-radius:12px;font-size:12px;color:#8ec9e8}
+.tile strong{display:block;color:#27dfff;margin-bottom:8px}
+footer{text-align:center;color:#52768c;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>JARVIS<small>BY R H</small></header>
+<div class="status">● SYSTEM ONLINE</div>
+<div class="core"><div class="eye">◉</div></div>
+<h2>Your personal AI assistant</h2>
+<button class="mic" onclick="listen()">🎙 ACTIVATE VOICE</button>
+
+<div class="grid">
+<div class="tile"><strong>◈ AI CORE</strong>Ready for commands</div>
+<div class="tile"><strong>⌚ TIME</strong><span id="clock"></span></div>
+<div class="tile"><strong>⌁ VOICE</strong>Speech system</div>
+<div class="tile"><strong>▣ MODE</strong>Personal assistant</div>
+</div>
+
+<div class="panel">
+<h3>JARVIS COMMUNICATION</h3>
+<div id="messages">
+<div class="msg bot">Hello! I am JARVIS by R H. All systems are ready. How may I assist you?</div>
+</div>
+<div class="controls">
+<input id="prompt" placeholder="Ask JARVIS anything..." onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">SEND</button>
+</div>
+</div>
+<footer>JARVIS by R H · Personal AI Assistant</footer>
+
+<script>
+const messages=document.getElementById("messages");
+
+function add(text,type){
+const d=document.createElement("div");
+d.className="msg "+type;
+d.textContent=text;
+messages.appendChild(d);
+messages.scrollTop=messages.scrollHeight;
+}
+
+function speak(text){
+if("speechSynthesis" in window){
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(text);
+u.rate=.95;
+u.pitch=.85;
+speechSynthesis.speak(u);
+}
+}
+
+function answer(text){
+let t=text.toLowerCase();
+
+if(t.includes("time"))
+return "The current time is "+new Date().toLocaleTimeString();
+
+if(t.includes("date"))
+return "Today is "+new Date().toLocaleDateString();
+
+if(t.includes("hello")||t.includes("hi"))
+return "Hello! JARVIS by R H is online. How can I help you?";
+
+if(t.includes("your name"))
+return "I am JARVIS, your personal AI assistant.";
+
+if(t.includes("open youtube")){
+window.open("https://youtube.com","_blank");
+return "Opening YouTube.";
+}
+
+if(t.includes("open google")){
+window.open("https://google.com","_blank");
+return "Opening Google.";
+}
+
+return "Command received. My advanced AI brain is not connected yet. That is our next upgrade.";
+}
+
+function send(){
+let input=document.getElementById("prompt");
+let text=input.value.trim();
+if(!text)return;
+add(text,"user");
+input.value="";
+let response=answer(text);
+setTimeout(()=>{
+add(response,"bot");
+speak(response);
+},400);
+}
+
+function listen(){
+let Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Recognition){
+add("Voice recognition is not supported in this browser. Please type your message.","bot");
+return;
+}
+let rec=new Recognition();
+rec.lang="en-US";
+rec.onresult=e=>{
+document.getElementById("prompt").value=e.results[0][0].transcript;
+send();
+};
+rec.onerror=()=>add("Microphone unavailable. Please try again.","bot");
+rec.start();
+}
+
+function updateClock(){
+document.getElementById("clock").textContent=new Date().toLocaleTimeString();
+}
+updateClock();
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
